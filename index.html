@@ -348,16 +348,17 @@ function spiralLayout(groups, W, H, gap) {
 // Organic scatter: each dot gets a loose home near its theme, then a light nudge so dots don't overlap
 // and keep clear of every theme chip (chips sit at the centre of their glow).
 function avoidChips(obstacles) {
+  // A label is a rectangle (the chip plus its count line), so dots are pushed out of a rectangle, not an oval:
+  // an oval left the corners uncovered and a dot could sit on the edge of the text.
   let nodes = [];
   function force() {
     for (const n of nodes) for (const o of obstacles) {
-      let dx = n.x - o.x, dy = n.y - o.y;
-      const ea = o.a + n.r + 4, eb = o.b + n.r + 4;
-      const k = (dx * dx) / (ea * ea) + (dy * dy) / (eb * eb);
-      if (k < 1) {
-        if (k < 1e-6) { dx = 0; dy = n.y <= o.y ? -1 : 1; }
-        const kk = Math.max(k, 1e-6), s = 1 / Math.sqrt(kk);
-        n.x += (o.x + dx * s - n.x) * 0.6; n.y += (o.y + dy * s - n.y) * 0.6;
+      const dx = n.x - o.x, dy = n.y - o.y;
+      const A = o.a + n.r + 4, B = o.b + n.r + 4;
+      const px = A - Math.abs(dx), py = B - Math.abs(dy);
+      if (px > 0 && py > 0) {
+        if (px < py) n.x += (dx < 0 ? -1 : 1) * px * 0.6;
+        else n.y += (dy === 0 ? (n.y <= o.y ? -1 : 1) : (dy < 0 ? -1 : 1)) * py * 0.6;
       }
     }
   }

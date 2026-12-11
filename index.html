@@ -186,7 +186,7 @@ async function load() {
 }
 
 // ---- Efforts: organisations, groups and campaigns, sorted by the PGS Collage ----
-const BIGS = ['labour', 'extraction', 'production', 'markets', 'finance'];   // the Collage's five big themes
+const BIGS = ['labour', 'extraction', 'production', 'markets', 'finance', 'others'];   // the Collage's five big themes, plus Others for efforts the Collage doesn't cover (coalitions and campaigns, nature conservation)
 // Published CSV addresses of the Efforts and Cards tabs (Sheet → File → Share → Publish to web → the tab → CSV).
 // If these can't be reached (or are blank), the site uses the backup copies kept with it.
 const EFFORTS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTzIbhLTJPj7sAuq1RNN_INRjyl5TQtFgth3ZgAOQiG3rDxiROYVJZe8par7xmx3pibW1hlXBF0DbhP/pub?gid=865952608&single=true&output=csv';
@@ -291,7 +291,7 @@ function buildModel(list, cap, match) {
   return { clusters, visible, list };
 }
 
-// Efforts view: the five Collage themes always show, even when empty; Still growing appears only for efforts with no card yet.
+// Efforts view: the five Collage themes and Others always show, even when empty; Still growing appears only for efforts with no card yet.
 function buildEffortModel(list, cap, match) {
   const clusters = new Map(BIGS.map(k => [k, { key: k, members: [], folded: null, col: 'var(--ink)' }]));
   if (list.some(it => it.keys[0] === GROWING)) clusters.set(GROWING, { key: GROWING, members: [], folded: null, col: 'var(--c-growing)' });
@@ -485,7 +485,7 @@ function renderTop(model) {
   // the longest the count line can get (its own count, plus “+N more →”), so dots stay put while searching
   scatter(nodes, W, H, 11, cl.map(c => chipSpot(c.cx, c.cy, c.key, `${c.total} ${unit}s`.length + (c.total > state.cap ? 3 + `+${c.total} more →`.length : 0))));
 
-  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'fade').attr('role', 'img').attr('aria-label', state.mode === 'efforts' ? 'Efforts, sorted into the five PGS Collage themes, each a green glow of dots around its name' : 'Themes in the archive, each a green glow of dots around its name');
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'fade').attr('role', 'img').attr('aria-label', state.mode === 'efforts' ? 'Efforts, sorted into the PGS Collage themes and Others, each a green glow of dots around its name' : 'Themes in the archive, each a green glow of dots around its name');
   defsFor(svg, [['g', HEAT, 1]]);
   const gGlow = svg.append('g').style('mix-blend-mode', 'multiply');
   // Theme chips come before the dots in the page, so the Tab key reaches every theme first (biggest first, along the spiral).

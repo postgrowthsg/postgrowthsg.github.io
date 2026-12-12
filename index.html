@@ -215,7 +215,8 @@ function sheetRows(rows, names) {   // rows -> objects keyed by lowercase column
 function toCards(rows) {
   const map = new Map();
   sheetRows(rows, ['card', 'big theme', 'description', 'link']).filter(r => r.card).forEach(r => {
-    const big = r['big theme'].toLowerCase();
+    let big = r['big theme'].toLowerCase();
+    if (big === 'other') big = 'others';   // the Sheet may say Other or Others
     map.set(cardKey(r.card), { name: r.card, big: BIGS.includes(big) ? big : '', desc: r.description, link: r.link });
   });
   return map;

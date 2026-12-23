@@ -116,9 +116,9 @@ const TYPES = [
   { key: 'article',   label: 'Article',   plural: 'Articles' },
   { key: 'podcast',   label: 'Podcast',   plural: 'Podcasts' },
   { key: 'video',     label: 'Video',     plural: 'Videos' },
-  { key: 'community', label: 'Community', plural: 'Communities' },
+  { key: 'community', label: 'Community resource', plural: 'Community resource' },
   { key: 'post',      label: 'Post',      plural: 'Posts' },
-  { key: 'zine',      label: 'Zine / own writing', plural: 'Zines & own writing' },
+  { key: 'zine',      label: 'Zine / own writing', plural: 'Zine / own writing' },
 ];
 const TYPE = Object.fromEntries(TYPES.map(t => [t.key, t]));
 const typeInfo = it => it.kind === 'effort' ? { key: 'effort', label: 'Effort', plural: 'Efforts' } : TYPE[it.type];

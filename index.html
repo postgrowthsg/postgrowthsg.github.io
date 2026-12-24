@@ -583,6 +583,17 @@ function renderInside(model, key) {
 // Every card of the theme shows, in the Cards tab's order, even with no efforts yet (they're faint, "0 efforts", with their description).
 // Each effort sits under the first of its cards that belongs to this theme. Efforts with no card are in Still growing, under "No card yet".
 let noteTimer = 0;
+// Scrolls to a card's section in the list under the map, gives it a brief pale-green wash so you can see where you landed,
+// and moves keyboard focus there. (Smooth scrolling unless the visitor asked for less motion.)
+function jumpToCard(key) {
+  const sec = [...document.querySelectorAll('#list section[data-card]')].find(x => x.dataset.card === key);
+  if (!sec) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sec.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  sec.focus({ preventScroll: true });
+  sec.classList.remove('landed'); void sec.offsetWidth; sec.classList.add('landed');
+  setTimeout(() => sec.classList.remove('landed'), 1800);
+}
 function renderInsideEfforts(model, key) {
   const c = model.clusters.get(key);
   const { W } = size();
@@ -612,13 +623,9 @@ function renderInsideEfforts(model, key) {
     const n = g.members.length, empty = n === 0;
     const hits = state.match ? g.members.filter(it => state.match.has(it.id)).length : null;
     densityGlow(gGlow, g.cx, g.cy, g.key, n, maxGroup, null, d3.min(groups, k => k.members.length), hits === 0 ? 0.25 : 1);
-    const note = () => {
-      showNote('<b>No efforts yet</b><small>To suggest one for this card, message an organiser on Telegram or email postgrowthsg@gmail.com.</small>', g.cx, g.cy - 16);
-      clearTimeout(noteTimer); noteTimer = setTimeout(hideTip, 5000);
-    };
-    const lab = labelFor(gLab, g.cx, g.cy, g.key, hits === null ? `${n} ${n === 1 ? 'effort' : 'efforts'}` : `${hits} of ${n}`, '', empty ? note : null, empty ? `${g.key}: no efforts yet` : '');
+    // Tapping a card's pill (not its dots) jumps down to that card's section in the list below the map.
+    const lab = labelFor(gLab, g.cx, g.cy, g.key, hits === null ? `${n} ${n === 1 ? 'effort' : 'efforts'}` : `${hits} of ${n}`, '', () => jumpToCard(g.key), `Jump to ${g.key}${empty ? ' (no efforts yet)' : ''} in the list`);
     lab.classed('zero', hits === 0).classed('empty', empty);
-    if (empty) lab.on('mouseleave blur', hideTip);
   });
   nodeGroup(gNodes, nodes, true, key);
   mount(svg);
@@ -628,7 +635,7 @@ function renderInsideEfforts(model, key) {
   $('list').innerHTML = groups.length ? groups.map(g => {
     const cd = g.card ? CARDS.get(cardKey(g.card)) : null;
     const more = cd && /^https?:\/\//i.test(cd.link) ? `<p class="cardnote"><a href="${esc(cd.link)}" target="_blank" rel="noopener">More ↗</a></p>` : '';
-    return `<section><h3>${shapeSvg('effort', 'var(--ink)', 6)}${esc(g.key)}</h3>${cd && cd.desc ? `<p class="cardnote">${esc(cd.desc)}</p>` : ''}${more}${g.members.length ? `<ul>${
+    return `<section data-card="${esc(g.key)}" tabindex="-1"><h3>${shapeSvg('effort', 'var(--ink)', 6)}${esc(g.key)}</h3>${cd && cd.desc ? `<p class="cardnote">${esc(cd.desc)}</p>` : ''}${more}${g.members.length ? `<ul>${
       g.members.map(it => `<li${state.match && !state.match.has(it.id) ? ' class="miss"' : ''}><button data-id="${esc(it.id)}"><span class="t">${esc(it.title)}</span><span class="d">${esc(it.country || '–')}</span></button></li>`).join('')
     }</ul>` : '<p class="note">No efforts yet.</p>'}</section>`;
   }).join('') : '<p class="note">Nothing here yet.</p>';

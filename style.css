@@ -388,3 +388,8 @@ p, li, .note, .cardnote { text-wrap: pretty; }
   .jump a { border-radius: 0; padding: 14px 20px; color: var(--ink); font-size: 14.5px; }
   .about-page section[id], .about-page [id] { scroll-margin-top: 76px; }
 }
+
+/* Efforts theme page: the section a card pill jumps to */
+.list section[data-card] { scroll-margin-top: 16px; outline: none; border-radius: 12px; padding: 10px 12px; margin: -10px -12px; transition: background-color .6s ease; }   /* padding and margin cancel out, so the wash has room without moving anything */
+.list section[data-card].landed { background: var(--hover); }
+@media (prefers-reduced-motion: reduce) { .list section[data-card] { transition: none; } }

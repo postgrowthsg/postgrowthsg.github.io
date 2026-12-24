@@ -658,7 +658,7 @@ function renderInsideEfforts(model, key) {
   }).join('') : '<p class="note">Nothing here yet.</p>';
   $('list').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => openPanel(model.list.find(it => it.id === b.dataset.id)));
   const bridges = c.members.filter(it => it.keys.length > 1).length;
-  $('foot').innerHTML = [bridges ? `${bridges} effort${bridges > 1 ? 's' : ''} here also belong${bridges > 1 ? '' : 's'} to another theme.` : '', 'Efforts are added by the core team. To suggest one, message an organiser on Telegram or email postgrowthsg@gmail.com.'].filter(Boolean).join(' ');
+  $('foot').innerHTML = [bridges ? `${bridges} effort${bridges > 1 ? 's' : ''} here also belong${bridges > 1 ? '' : 's'} to another theme.` : '', 'Efforts are added by the core team. To suggest one, please fill in <a href="https://docs.google.com/forms/d/e/1FAIpQLSdAEQimABY_awOmzgtf2MZMEcQKd3FJEZWnrBKSye7Bl6czsA/viewform" target="_blank" rel="noopener">this form</a>.'].filter(Boolean).join(' ');
 }
 
 function openEffortPanel(it) {

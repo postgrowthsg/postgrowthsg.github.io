@@ -389,7 +389,9 @@ p, li, .note, .cardnote { text-wrap: pretty; }
   .about-page section[id], .about-page [id] { scroll-margin-top: 76px; }
 }
 
-/* Efforts theme page: the section a card pill jumps to */
-.list section[data-card] { scroll-margin-top: 16px; outline: none; border-radius: 12px; padding: 10px 12px; margin: -10px -12px; transition: background-color .6s ease; }   /* padding and margin cancel out, so the wash has room without moving anything */
-.list section[data-card].landed { background: var(--hover); }
-@media (prefers-reduced-motion: reduce) { .list section[data-card] { transition: none; } }
+/* Efforts theme page: the card a pill jumps to. Its title gets a green highlight for a moment; padding and margin cancel out so nothing shifts. */
+.list section[data-card] { scroll-margin-top: 16px; outline: none; }
+.list section[data-card] h3 { width: fit-content; max-width: 100%; padding: 4px 12px; margin: -4px 0 12px -12px; border-radius: 999px; transition: background-color .7s ease; }
+.list section[data-card] h3.landed { background: var(--heat); color: var(--ink); }
+.list section[data-card] .note a { color: var(--ink); text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .list section[data-card] h3 { transition: none; } }

@@ -583,16 +583,33 @@ function renderInside(model, key) {
 // Every card of the theme shows, in the Cards tab's order, even with no efforts yet (they're faint, "0 efforts", with their description).
 // Each effort sits under the first of its cards that belongs to this theme. Efforts with no card are in Still growing, under "No card yet".
 let noteTimer = 0;
-// Scrolls to a card's section in the list under the map, gives it a brief pale-green wash so you can see where you landed,
-// and moves keyboard focus there. (Smooth scrolling unless the visitor asked for less motion.)
+// Scrolls to a card's section in the list under the map, then highlights the card's title so you can see where you landed,
+// and moves keyboard focus there. The scroll is our own slow glide (the browser's built-in one is too quick to follow);
+// it is instant for visitors who asked for less motion, and it stops if you scroll or press a key yourself.
+let glide = 0;
 function jumpToCard(key) {
   const sec = [...document.querySelectorAll('#list section[data-card]')].find(x => x.dataset.card === key);
   if (!sec) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  sec.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-  sec.focus({ preventScroll: true });
-  sec.classList.remove('landed'); void sec.offsetWidth; sec.classList.add('landed');
-  setTimeout(() => sec.classList.remove('landed'), 1800);
+  const arrive = () => {
+    sec.focus({ preventScroll: true });
+    const h = sec.querySelector('h3'); if (!h) return;
+    h.classList.remove('landed'); void h.offsetWidth; h.classList.add('landed');
+    setTimeout(() => h.classList.remove('landed'), 2600);
+  };
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const to = Math.max(0, Math.min(max, sec.getBoundingClientRect().top + scrollY - 16)), from = scrollY, dist = to - from;
+  cancelAnimationFrame(glide);
+  if (calm || Math.abs(dist) < 4) { scrollTo(0, to); arrive(); return; }
+  const ms = Math.min(2400, 1000 + Math.abs(dist) / 5), t0 = performance.now();
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const stop = () => { cancelAnimationFrame(glide); ['wheel', 'touchstart', 'keydown'].forEach(e => removeEventListener(e, stop)); };
+  setTimeout(() => ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, stop, { passive: true, once: true })), 80);   // a moment later, so the key press that started the jump doesn't stop it
+  const step = now => {
+    const k = Math.min(1, (now - t0) / ms); scrollTo(0, from + dist * ease(k));
+    if (k < 1) glide = requestAnimationFrame(step); else { stop(); arrive(); }
+  };
+  glide = requestAnimationFrame(step);
 }
 function renderInsideEfforts(model, key) {
   const c = model.clusters.get(key);
@@ -637,7 +654,7 @@ function renderInsideEfforts(model, key) {
     const more = cd && /^https?:\/\//i.test(cd.link) ? `<p class="cardnote"><a href="${esc(cd.link)}" target="_blank" rel="noopener">More ↗</a></p>` : '';
     return `<section data-card="${esc(g.key)}" tabindex="-1"><h3>${shapeSvg('effort', 'var(--ink)', 6)}${esc(g.key)}</h3>${cd && cd.desc ? `<p class="cardnote">${esc(cd.desc)}</p>` : ''}${more}${g.members.length ? `<ul>${
       g.members.map(it => `<li${state.match && !state.match.has(it.id) ? ' class="miss"' : ''}><button data-id="${esc(it.id)}"><span class="t">${esc(it.title)}</span><span class="d">${esc(it.country || '–')}</span></button></li>`).join('')
-    }</ul>` : '<p class="note">No efforts yet.</p>'}</section>`;
+    }</ul>` : `<p class="note">Know an effort that should be here? Share it with us <a href="https://docs.google.com/forms/d/e/1FAIpQLSdAEQimABY_awOmzgtf2MZMEcQKd3FJEZWnrBKSye7Bl6czsA/viewform" target="_blank" rel="noopener">here</a>.</p>`}</section>`;
   }).join('') : '<p class="note">Nothing here yet.</p>';
   $('list').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => openPanel(model.list.find(it => it.id === b.dataset.id)));
   const bridges = c.members.filter(it => it.keys.length > 1).length;
